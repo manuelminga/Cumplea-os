@@ -6,9 +6,9 @@
   <title></title>
   <style>
     :root {
-      color-scheme: light;
-      color: #482b41;
-      background: #fff3f6;
+      color-scheme: dark;
+      color: #f9e8ef;
+      background: #1b1420;
     }
 
     * { box-sizing: border-box; }
@@ -18,9 +18,9 @@
       margin: 0;
       overflow: hidden;
       background:
-        radial-gradient(circle at 15% 15%, #ffe0e8 0 2px, transparent 3px),
-        radial-gradient(circle at 85% 80%, #ffe0e8 0 2px, transparent 3px),
-        #fff3f6;
+        radial-gradient(circle at 15% 15%, rgba(255, 224, 232, .12) 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 80%, rgba(255, 224, 232, .12) 0 2px, transparent 3px),
+        #1b1420;
       background-size: 38px 38px;
     }
 
@@ -54,7 +54,7 @@
       height: 100%;
       overflow: hidden;
       border: 0;
-      background: #fffafd;
+      background: #241b29;
     }
 
     canvas {
@@ -114,13 +114,24 @@
       pointer-events: none;
     }
 
-    .falling-heart {
+    .celebration-heart,
+    .bouncing-heart {
       position: absolute;
+      transform-style: preserve-3d;
+    }
+
+    .celebration-heart {
+      width: 84px;
+      height: 84px;
+      opacity: 0;
+      animation: heart-hit 1s cubic-bezier(.22, .75, .32, 1) forwards;
+    }
+
+    .bouncing-heart {
       width: var(--size);
       height: var(--size);
-      opacity: 0;
-      transform-style: preserve-3d;
-      animation: heart-drop var(--duration) cubic-bezier(.28, .55, .4, 1) var(--delay) forwards;
+      opacity: .9;
+      will-change: left, top;
     }
 
     .heart-shape {
@@ -148,29 +159,14 @@
     .heart-shape::before { top: -50%; left: 0; }
     .heart-shape::after { top: 0; left: 50%; }
 
-    @keyframes heart-drop {
+    @keyframes heart-hit {
       0% {
         opacity: 0;
-        transform: translate3d(-50%, -50%, 0) rotateY(0deg) scale(.2);
-      }
-      7% {
-        opacity: 1;
-        transform: translate3d(-50%, calc(-50% + 14px), 0) rotateY(180deg) scale(1.24);
-      }
-      15% {
-        opacity: 1;
-        transform: translate3d(-50%, calc(-50% - 17px), 0) rotateY(360deg) scale(.84);
-      }
-      23% {
-        transform: translate3d(-50%, calc(-50% + 8px), 0) rotateY(540deg) scale(1.08);
-      }
-      34% {
-        transform: translate3d(-50%, calc(-50% + 36px), 0) rotateY(650deg) scale(1);
+        transform: translate(-50%, -50%) rotateY(0deg) scale(.2);
       }
       100% {
-        opacity: 0;
-        transform: translate3d(calc(-50% + var(--drift)), calc(-50% + 110vh), 0)
-          rotateY(1080deg) rotateZ(var(--spin)) scale(.35);
+        opacity: 1;
+        transform: translate(-50%, -50%) rotateY(720deg) scale(1.45);
       }
     }
 
@@ -183,9 +179,9 @@
       overflow: hidden;
       padding: clamp(14px, 4vw, 52px);
       background:
-        radial-gradient(circle at 12% 20%, rgba(255, 255, 255, .8), transparent 28%),
-        radial-gradient(circle at 84% 78%, rgba(255, 255, 255, .7), transparent 30%),
-        #fff0f5;
+        radial-gradient(circle at 12% 20%, rgba(255, 255, 255, .12), transparent 28%),
+        radial-gradient(circle at 84% 78%, rgba(255, 255, 255, .1), transparent 30%),
+        #1b1420;
       opacity: 0;
       visibility: hidden;
       transition: opacity .7s ease, visibility 0s linear .7s;
@@ -197,78 +193,172 @@
       transition: opacity .7s ease, visibility 0s;
     }
 
-    .photo-collage {
-      display: grid;
-      width: min(1120px, 100%);
-      height: min(82vh, 760px);
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: clamp(8px, 1.5vw, 18px);
+    .photo-stack {
+      position: relative;
+      width: min(72vw, 460px);
+      height: min(72vh, 600px);
+      height: min(72dvh, 600px);
       perspective: 1200px;
     }
 
-    .photo-tile {
-      position: relative;
+    .photo-card {
+      position: absolute;
+      inset: 0;
       overflow: hidden;
-      border: clamp(4px, .7vw, 9px) solid #fff;
-      border-radius: clamp(10px, 1.8vw, 22px);
-      background:
-        linear-gradient(180deg, var(--sky) 0%, var(--horizon) 62%, var(--hill) 100%);
+      padding: 0;
+      border: clamp(5px, .8vw, 9px) solid #fff;
+      border-radius: clamp(14px, 2vw, 24px);
+      background: #1b1420;
       box-shadow: 0 14px 36px rgba(126, 54, 82, .18);
-      transform: rotate(var(--tilt));
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      transition: transform .35s cubic-bezier(.2, .75, .3, 1), box-shadow .35s ease;
     }
 
-    .photo-tile::before {
+    .photo-card.is-intro {
+      display: grid;
+      place-items: center;
+      padding: clamp(14px, 5vw, 36px);
+      background: linear-gradient(145deg, #57374f, #241b29);
+      transform: rotate(-2deg);
+    }
+
+    .photo-intro-text {
+      width: min(100%, 300px);
+      padding: 22px 18px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 12px;
+      background: rgba(27, 20, 32, .7);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+      color: #fff3f6;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(20px, 3vw, 30px);
+      font-style: italic;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .photo-card.has-photo {
+      transform: rotate(0);
+    }
+
+    .photo-card.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      transform: translateX(var(--drag-x, 0px)) rotate(var(--drag-rotation, 0deg));
+    }
+
+    .photo-card.is-leaving {
+      transform: translateX(var(--exit-x)) rotate(var(--exit-rotation));
+    }
+
+    .photo-card.is-entering {
+      transition: none;
+      transform: translateX(var(--entry-x)) rotate(var(--entry-rotation));
+    }
+
+    .photo-image {
       position: absolute;
-      top: 13%;
-      right: 16%;
-      width: 24%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--sun);
-      box-shadow: 0 0 28px rgba(255, 245, 204, .45);
-      content: "";
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #1b1420;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s ease;
     }
 
-    .photo-tile::after {
+    .photo-card.has-photo .photo-image {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .photo-card.has-photo .photo-intro-text {
+      display: none;
+    }
+
+    .photo-card:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 7px;
+    }
+
+    .photo-caption {
       position: absolute;
-      right: -12%;
-      bottom: -19%;
-      left: -12%;
-      height: 57%;
-      background: var(--ridge);
-      clip-path: polygon(0 62%, 18% 32%, 39% 66%, 66% 13%, 100% 61%, 100% 100%, 0 100%);
-      content: "";
+      z-index: 1;
+      bottom: 8%;
+      left: 50%;
+      display: grid;
+      width: min(72%, 260px);
+      min-height: 44px;
+      place-items: center;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 9px;
+      background: rgba(27, 20, 32, .78);
+      box-shadow: 0 4px 14px rgba(27, 20, 32, .25);
+      color: #fff3f6;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(12px, 1.4vw, 16px);
+      font-style: italic;
+      line-height: 1.2;
+      text-align: center;
+      transform: translateX(-50%);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s ease;
     }
 
-    .photo-tile:nth-child(1) { grid-area: 1 / 1 / 3 / 3; --tilt: -1.2deg; --sky: #f7cbd7; --horizon: #f6a8b7; --hill: #d77891; --ridge: #a64c76; --sun: #fff1cd; }
-    .photo-tile:nth-child(2) { grid-area: 1 / 3 / 2 / 4; --tilt: 1.4deg; --sky: #d8eaf2; --horizon: #a9d2dc; --hill: #7fb7b6; --ridge: #477d82; --sun: #fff0c3; }
-    .photo-tile:nth-child(3) { grid-area: 1 / 4 / 3 / 5; --tilt: .8deg; --sky: #eddaee; --horizon: #d5b3dc; --hill: #a882bd; --ridge: #795b9c; --sun: #fff0d6; }
-    .photo-tile:nth-child(4) { grid-area: 2 / 3 / 4 / 4; --tilt: -1.5deg; --sky: #f9dfcf; --horizon: #f2b795; --hill: #df8c81; --ridge: #ad5f70; --sun: #fff1c9; }
-    .photo-tile:nth-child(5) { grid-area: 3 / 1 / 4 / 2; --tilt: 1deg; --sky: #d9e8d4; --horizon: #a8c9a8; --hill: #7ca789; --ridge: #4f786f; --sun: #fff1c9; }
-    .photo-tile:nth-child(6) { grid-area: 3 / 2 / 4 / 3; --tilt: -.7deg; --sky: #f4d8e1; --horizon: #eab3c9; --hill: #c97fa0; --ridge: #975a85; --sun: #fff0c8; }
-    .photo-tile:nth-child(7) { grid-area: 3 / 4 / 4 / 5; --tilt: 1.3deg; --sky: #d8e5f1; --horizon: #a9c8df; --hill: #7fa0bd; --ridge: #526e98; --sun: #fff1c9; }
+    .photo-card.has-photo .photo-caption {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .photo-finish {
+      position: absolute;
+      z-index: 2;
+      bottom: -58px;
+      left: 50%;
+      padding: 11px 24px;
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 999px;
+      background: #c9416e;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, .28);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-50%);
+      transition: opacity .25s ease, background-color .2s ease;
+    }
+
+    .photo-stack.is-final .photo-finish {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .photo-finish:hover { background: #a92f57; }
+    .photo-finish:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
     @media (max-width: 560px) {
       .aim-meter { right: 14px; bottom: 14px; width: 22px; height: 88px; }
-      .photo-collage {
-        width: min(520px, 100%);
-        height: min(82dvh, 740px);
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(4, minmax(0, 1fr));
+      .photo-stack {
+        width: min(78vw, 390px);
+        height: min(68dvh, 520px);
       }
-      .photo-tile:nth-child(1) { grid-area: 1 / 1 / 3 / 2; }
-      .photo-tile:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
-      .photo-tile:nth-child(3) { grid-area: 2 / 2 / 3 / 3; }
-      .photo-tile:nth-child(4) { grid-area: 3 / 1 / 4 / 2; }
-      .photo-tile:nth-child(5) { grid-area: 3 / 2 / 4 / 3; }
-      .photo-tile:nth-child(6) { grid-area: 4 / 1 / 5 / 2; }
-      .photo-tile:nth-child(7) { grid-area: 4 / 2 / 5 / 3; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .falling-heart { animation-duration: .01ms !important; animation-delay: 0ms !important; }
-      .game, .photo-screen { transition-duration: .01ms; }
+      .celebration-heart { animation-duration: .01ms !important; }
+      .game, .photo-screen, .photo-card, .photo-image, .photo-caption, .photo-finish {
+        transition-duration: .01ms;
+      }
     }
   </style>
 </head>
@@ -285,14 +375,13 @@
     </div>
   </main>
   <section class="photo-screen" id="photo-screen" aria-hidden="true">
-    <div class="photo-collage" aria-hidden="true">
-      <div class="photo-tile"></div>
-      <div class="photo-tile"></div>
-      <div class="photo-tile"></div>
-      <div class="photo-tile"></div>
-      <div class="photo-tile"></div>
-      <div class="photo-tile"></div>
-      <div class="photo-tile"></div>
+    <div class="photo-stack">
+      <div class="photo-card is-intro" role="group" tabindex="0" aria-label="Desliza o pulsa Enter para comenzar la secuencia de fotos">
+        <span class="photo-intro-text">Ya que robó y flechó mi corazón, quiero dedicarle unas palabritas. </span>
+        <img class="photo-image" alt="" draggable="false">
+        <span class="photo-caption"></span>
+      </div>
+      <button class="photo-finish" type="button" aria-hidden="true" disabled>Finalizar</button>
     </div>
   </section>
 
@@ -304,6 +393,37 @@
       const game = document.querySelector(".game");
       const fallLayer = document.getElementById("fall-layer");
       const photoScreen = document.getElementById("photo-screen");
+      const photoStack = document.querySelector(".photo-stack");
+      const photoCard = document.querySelector(".photo-card");
+      const photoImage = photoCard.querySelector(".photo-image");
+      const photoCaption = photoCard.querySelector(".photo-caption");
+      const photoFinish = document.querySelector(".photo-finish");
+      const photoFiles = [
+        "uno.jpeg",
+        "dos.jpeg",
+        "tres.jpeg",
+        "cuatro.jpeg",
+        "cinco.jpeg",
+        "seis.jpeg",
+        "siete.jpeg",
+        "ocho.jpeg",
+        "nueve.jpeg",
+        "dies.jpeg",
+        "once.jpeg"
+      ];
+      const photoPhrases = [
+        "Ojitos de cuy arisco. Me llena de orgullo lo que haz llegado a ser durante todo este tiempo.",
+        "Su personalidad es tan única, que hace sentir especial a cualquiera que tenga la dicha de conocerla.",
+        "Tatis eres muy inteligente y me encanta aprender de ti; aunque ni tu misma te des cuenta de ello, tienes un gran potencial para lograr todo lo que te propongas.",
+        "Eres una niña muy tierna e inocente, te mereces el mundo por completo.",
+        "Aunque a veces con tus locuras me hagas ......, me encanta que seas tan tú",
+        "Pero siempre, siempre estará ahí aquella niña que robo mi corazón para nunca mas dejarlo ir.",
+        "Esa niña que fue capaz de convertirce en mi vicio favorito.",
+        "Quiero que sepas que siempre estaré aquí para apoyarte y quererte en todo momento.",
+        "Mi anhelo es verte sonreír, llenarte de cariño y hacerte sentir especial cada día.",
+        "En este día especial quiero recordarte lo importante que eres para mí y lo agradecido que estoy por tenerte en mi vida.",
+        "De mi parte, un feliz cumpleaños señorita, recuerde que tiene alguien que la quiere demasiado."
+      ];
 
       let width = 0;
       let height = 0;
@@ -317,6 +437,9 @@
       let pointerMoved = false;
       let pullBack = 0;
       let celebrating = false;
+      let currentPhoto = -1;
+      let photoPointerStart = null;
+      let photoTransitioning = false;
 
       const maxAngle = 35 * Math.PI / 180;
 
@@ -462,43 +585,83 @@
         game.classList.add("is-celebrating");
 
         const colors = ["#e94f7b", "#f17da0", "#c9416e", "#ff9fb5"];
-        const heartCount = 22;
-        let landedHearts = 0;
+        const heartCount = 30;
+        const hearts = [];
+        const celebrationHeart = document.createElement("span");
+        const celebrationShape = document.createElement("span");
 
         function transitionToCollage() {
+          hearts.forEach(({ element }) => element.remove());
+          celebrationHeart.remove();
           game.classList.add("is-hidden");
           photoScreen.classList.add("is-visible");
           photoScreen.setAttribute("aria-hidden", "false");
         }
 
+        celebrationHeart.className = "celebration-heart";
+        celebrationHeart.style.left = `${target.x}px`;
+        celebrationHeart.style.top = `${target.y}px`;
+        celebrationHeart.style.setProperty("--heart-color", colors[0]);
+        celebrationShape.className = "heart-shape";
+        celebrationHeart.appendChild(celebrationShape);
+        fallLayer.appendChild(celebrationHeart);
+
         for (let index = 0; index < heartCount; index += 1) {
           const heart = document.createElement("span");
           const shape = document.createElement("span");
-          const isHero = index === 0;
-          const spreadX = isHero ? 0 : (Math.random() - 0.5) * 180;
-          const spreadY = isHero ? 0 : (Math.random() - 0.5) * 130;
-          const x = Math.max(12, Math.min(width - 12, target.x + spreadX));
-          const y = Math.max(12, Math.min(height - 12, target.y + spreadY));
-          const drift = (Math.random() - 0.5) * Math.min(width * 0.7, 440);
+          const size = 30 + Math.random() * 24;
+          const x = size / 2 + Math.random() * Math.max(0, width - size);
+          const y = size / 2 + Math.random() * Math.max(0, height - size);
+          const speed = 100 + Math.random() * 220;
+          const direction = Math.random() * Math.PI * 2;
 
-          heart.className = "falling-heart";
-          heart.style.left = `${x}px`;
-          heart.style.top = `${y}px`;
-          heart.style.setProperty("--size", `${isHero ? 70 : 22 + Math.random() * 22}px`);
+          heart.className = "bouncing-heart";
+          heart.style.left = `${x - size / 2}px`;
+          heart.style.top = `${y - size / 2}px`;
+          heart.style.setProperty("--size", `${size}px`);
           heart.style.setProperty("--heart-color", colors[index % colors.length]);
-          heart.style.setProperty("--drift", `${drift}px`);
-          heart.style.setProperty("--spin", `${(Math.random() - 0.5) * 80}deg`);
-          heart.style.setProperty("--delay", `${isHero ? 0 : Math.random() * 0.55}s`);
-          heart.style.setProperty("--duration", `${isHero ? 2.9 : 2.25 + Math.random() * 0.5}s`);
           shape.className = "heart-shape";
           heart.appendChild(shape);
-          heart.addEventListener("animationend", () => {
-            landedHearts += 1;
-            heart.remove();
-            if (landedHearts === heartCount) transitionToCollage();
-          }, { once: true });
           fallLayer.appendChild(heart);
+          hearts.push({
+            element: heart,
+            x,
+            y,
+            size,
+            velocityX: Math.cos(direction) * speed,
+            velocityY: Math.sin(direction) * speed
+          });
         }
+
+        let startTime = null;
+        let previousTime = null;
+        function animateHearts(timestamp) {
+          if (startTime === null) startTime = timestamp;
+          const delta = Math.min((timestamp - (previousTime ?? timestamp)) / 1000, .05);
+          previousTime = timestamp;
+
+          hearts.forEach((heart) => {
+            heart.x += heart.velocityX * delta;
+            heart.y += heart.velocityY * delta;
+            if (heart.x < heart.size / 2 || heart.x > width - heart.size / 2) {
+              heart.velocityX *= -1;
+              heart.x = Math.max(heart.size / 2, Math.min(width - heart.size / 2, heart.x));
+            }
+            if (heart.y < heart.size / 2 || heart.y > height - heart.size / 2) {
+              heart.velocityY *= -1;
+              heart.y = Math.max(heart.size / 2, Math.min(height - heart.size / 2, heart.y));
+            }
+            heart.element.style.left = `${heart.x - heart.size / 2}px`;
+            heart.element.style.top = `${heart.y - heart.size / 2}px`;
+          });
+
+          if (timestamp - startTime >= 3000) {
+            transitionToCollage();
+          } else {
+            requestAnimationFrame(animateHearts);
+          }
+        }
+        requestAnimationFrame(animateHearts);
       }
 
       function shoot() {
@@ -580,6 +743,110 @@
       });
 
       window.addEventListener("resize", resize);
+      function showPhoto(index) {
+        currentPhoto = (index + photoFiles.length) % photoFiles.length;
+        const photoNumber = currentPhoto + 1;
+        photoImage.src = photoFiles[currentPhoto];
+        photoImage.alt = `Foto ${photoNumber} de ${photoFiles.length}`;
+        photoCaption.textContent = photoPhrases[currentPhoto];
+        photoCard.classList.remove("is-intro");
+        photoCard.classList.add("has-photo");
+        photoCard.setAttribute(
+          "aria-label",
+          `Foto ${photoNumber} de ${photoFiles.length}. Desliza a izquierda o derecha para cambiar`
+        );
+        const isFinalPhoto = currentPhoto === photoFiles.length - 1;
+        photoStack.classList.toggle("is-final", isFinalPhoto);
+        photoFinish.disabled = !isFinalPhoto;
+        photoFinish.setAttribute("aria-hidden", String(!isFinalPhoto));
+      }
+
+      function animateToPhoto(index, exitDirection) {
+        if (photoTransitioning) return;
+        photoTransitioning = true;
+        photoCard.classList.remove("is-dragging");
+        photoCard.style.setProperty("--exit-x", `${exitDirection * 120}%`);
+        photoCard.style.setProperty("--exit-rotation", `${exitDirection * 12}deg`);
+        photoCard.classList.add("is-leaving");
+
+        window.setTimeout(() => {
+          showPhoto(index);
+          photoCard.classList.remove("is-leaving");
+          photoCard.style.setProperty("--entry-x", `${exitDirection * -120}%`);
+          photoCard.style.setProperty("--entry-rotation", `${exitDirection * -12}deg`);
+          photoCard.classList.add("is-entering");
+          requestAnimationFrame(() => {
+            photoCard.classList.remove("is-entering");
+            window.setTimeout(() => {
+              photoCard.style.removeProperty("--exit-x");
+              photoCard.style.removeProperty("--exit-rotation");
+              photoCard.style.removeProperty("--entry-x");
+              photoCard.style.removeProperty("--entry-rotation");
+              photoTransitioning = false;
+            }, 350);
+          });
+        }, 300);
+      }
+
+      function movePhoto(deltaX) {
+        if (currentPhoto < 0) {
+          animateToPhoto(0, deltaX < 0 ? -1 : 1);
+          return;
+        }
+        const direction = deltaX < 0 ? 1 : -1;
+        animateToPhoto(currentPhoto + direction, deltaX < 0 ? -1 : 1);
+      }
+
+      function clearPhotoDrag() {
+        photoPointerStart = null;
+        photoCard.classList.remove("is-dragging");
+        photoCard.style.removeProperty("--drag-x");
+        photoCard.style.removeProperty("--drag-rotation");
+      }
+
+      photoCard.addEventListener("pointerdown", (event) => {
+        if (photoTransitioning || (event.pointerType === "mouse" && event.button !== 0)) return;
+        photoPointerStart = event.clientX;
+        photoCard.setPointerCapture(event.pointerId);
+        photoCard.classList.add("is-dragging");
+      });
+
+      photoCard.addEventListener("pointermove", (event) => {
+        if (photoPointerStart === null) return;
+        const deltaX = event.clientX - photoPointerStart;
+        photoCard.style.setProperty("--drag-x", `${deltaX}px`);
+        photoCard.style.setProperty("--drag-rotation", `${deltaX * .035}deg`);
+        if (Math.abs(deltaX) > 5) event.preventDefault();
+      });
+
+      photoCard.addEventListener("pointerup", (event) => {
+        if (photoPointerStart === null) return;
+        const deltaX = event.clientX - photoPointerStart;
+        clearPhotoDrag();
+        if (Math.abs(deltaX) >= 55 || currentPhoto < 0) {
+          movePhoto(deltaX || -1);
+        }
+      });
+
+      photoCard.addEventListener("pointercancel", clearPhotoDrag);
+      photoCard.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          if (currentPhoto < 0) {
+            event.preventDefault();
+            movePhoto(-1);
+          }
+          return;
+        }
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        movePhoto(event.key === "ArrowLeft" ? 1 : -1);
+      });
+
+      photoFinish.addEventListener("click", () => {
+        if (currentPhoto !== photoFiles.length - 1) return;
+        photoScreen.classList.remove("is-visible");
+        photoScreen.setAttribute("aria-hidden", "true");
+      });
 
       updateAimMarker();
       resize();
