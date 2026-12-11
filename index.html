@@ -193,6 +193,45 @@
       transition: opacity .7s ease, visibility 0s;
     }
 
+    .final-collage {
+      position: fixed;
+      z-index: 7;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: clamp(2px, .45vw, 6px);
+      overflow: hidden;
+      background: #1b1420;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 4s ease, visibility 0s linear 4s;
+    }
+
+    .final-collage.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transition: none;
+    }
+
+    .final-collage.is-fading {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 4s ease, visibility 0s linear 4s;
+    }
+
+    .collage-photo {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      grid-column: span 1;
+      object-fit: cover;
+    }
+
+    .collage-photo:last-child { grid-column: span 2; }
+
     .photo-stack {
       position: relative;
       width: min(72vw, 460px);
@@ -346,11 +385,210 @@
     .photo-finish:hover { background: #a92f57; }
     .photo-finish:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
+    .cake-screen {
+      position: fixed;
+      z-index: 6;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(16px, 4vw, 40px);
+      background:
+        radial-gradient(circle at 50% 15%, rgba(255, 195, 220, .12), transparent 34%),
+        #1b1420;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .7s ease, visibility 0s linear .7s;
+    }
+
+    .cake-screen.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .7s ease, visibility 0s;
+    }
+
+    .cake-content {
+      width: min(92vw, 500px);
+      text-align: center;
+    }
+
+    .cake-title {
+      margin: 0 0 22px;
+      color: #fff0f5;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(17px, 3.5vw, 25px);
+      font-style: italic;
+      text-shadow: 0 3px 18px rgba(255, 128, 170, .3);
+    }
+
+    .cake-stage {
+      position: relative;
+      width: min(88vw, 460px);
+      height: min(72dvh, 480px);
+      min-height: 300px;
+      margin: 0 auto;
+    }
+
+    .cake-platter {
+      position: absolute;
+      bottom: 1%;
+      left: 50%;
+      width: 96%;
+      height: 8%;
+      border: 2px solid #f5cad8;
+      border-radius: 50%;
+      background: linear-gradient(#fff0f5, #b95b7a);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .35);
+      transform: translateX(-50%);
+    }
+
+    .cake-tier {
+      position: absolute;
+      left: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, .72);
+      border-radius: 16px 16px 12px 12px;
+      box-shadow: inset 0 -12px 20px rgba(94, 29, 59, .2), 0 8px 18px rgba(0, 0, 0, .24);
+      opacity: 0;
+      transform: translate(-50%, -110vh) rotate(8deg);
+      animation: cake-tier-fall 2s cubic-bezier(.22, .72, .36, 1.04) both;
+      animation-play-state: paused;
+    }
+
+    .cake-tier::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 18%;
+      border-radius: 0 0 50% 50%;
+      background: #fff0f4;
+      content: "";
+    }
+
+    .cake-tier::after {
+      position: absolute;
+      right: 14%;
+      bottom: 22%;
+      left: 14%;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, #fff1b8 0 8px, transparent 8px 18px);
+      content: "";
+    }
+
+    .cake-tier-one {
+      bottom: 7%;
+      width: 92%;
+      height: 22%;
+      background: linear-gradient(110deg, #d9577d, #f39ab0 48%, #c94770);
+      animation-delay: 0s;
+    }
+
+    .cake-tier-two {
+      bottom: 26%;
+      width: 78%;
+      height: 18%;
+      background: linear-gradient(110deg, #f6c1a8, #ffe1c1 48%, #e9a186);
+      animation-delay: 2s;
+    }
+
+    .cake-tier-three {
+      bottom: 42%;
+      width: 64%;
+      height: 16%;
+      background: linear-gradient(110deg, #b861a1, #e6a3d0 48%, #a34a87);
+      animation-delay: 4s;
+    }
+
+    .cake-tier-four {
+      bottom: 56%;
+      width: 50%;
+      height: 14%;
+      background: linear-gradient(110deg, #df7192, #ffc0cf 48%, #d8547b);
+      animation-delay: 6s;
+    }
+
+    @keyframes cake-tier-fall {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -110vh) rotate(8deg);
+      }
+      72% {
+        opacity: 1;
+        transform: translate(calc(-50% + 10px), 0) rotate(-3deg);
+      }
+      88% {
+        transform: translate(calc(-50% - 5px), -12px) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(0);
+      }
+    }
+
+    .cake-topper {
+      position: absolute;
+      z-index: 3;
+      bottom: 70%;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translate(-50%, -110vh) rotate(8deg);
+      animation: cake-tier-fall 2s cubic-bezier(.22, .72, .36, 1.04) 6s both;
+      animation-play-state: paused;
+    }
+
+    .cake-screen.is-visible .cake-tier,
+    .cake-screen.is-visible .cake-topper { animation-play-state: running; }
+
+    .cake-candles {
+      display: flex;
+      gap: clamp(8px, 3vw, 18px);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(68px, 14vw, 98px);
+      font-weight: 800;
+      line-height: .9;
+    }
+
+    .cake-digit {
+      position: relative;
+      color: transparent;
+      background: repeating-linear-gradient(135deg, #fff4bb 0 7px, #f3a5bd 7px 13px);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, .9);
+      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .32));
+    }
+
+    .cake-flame {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 50% 0;
+      background: radial-gradient(ellipse at 60% 65%, #fff4a8 0 18%, #ffb437 50%, #ff6545 100%);
+      transform: translateX(-50%) rotate(45deg);
+      transform-origin: center 85%;
+      animation: flame-flicker .22s ease-in-out infinite alternate;
+    }
+
+    @keyframes flame-flicker {
+      from { rotate: -5deg; scale: .94 1.04; }
+      to { rotate: 5deg; scale: 1.06 .96; }
+    }
+
     @media (max-width: 560px) {
       .aim-meter { right: 14px; bottom: 14px; width: 22px; height: 88px; }
       .photo-stack {
         width: min(78vw, 390px);
         height: min(68dvh, 520px);
+      }
+      .final-collage {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -359,6 +597,14 @@
       .game, .photo-screen, .photo-card, .photo-image, .photo-caption, .photo-finish {
         transition-duration: .01ms;
       }
+      .cake-screen { transition-duration: .01ms; }
+      .final-collage { transition-duration: .01ms; }
+      .cake-tier, .cake-topper {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+      }
+      .cake-flame { animation: none; }
+      .final-collage.is-fading { transition-delay: 0s; }
     }
   </style>
 </head>
@@ -384,6 +630,25 @@
       <button class="photo-finish" type="button" aria-hidden="true" disabled>Finalizar</button>
     </div>
   </section>
+  <section class="final-collage" id="final-collage" aria-hidden="true"></section>
+  <section class="cake-screen" id="cake-screen" aria-hidden="true">
+    <div class="cake-content">
+      <div class="cake-stage" role="img" aria-label="Pastel de cumpleaños de cuatro pisos con velas en forma de 19">
+        <div class="cake-platter"></div>
+        <div class="cake-tier cake-tier-one"></div>
+        <div class="cake-tier cake-tier-two"></div>
+        <div class="cake-tier cake-tier-three"></div>
+        <div class="cake-tier cake-tier-four"></div>
+        <div class="cake-topper" aria-hidden="true">
+          <h1 class="cake-title">¡Feliz cumpleaños!</h1>
+          <div class="cake-candles">
+            <span class="cake-digit">1<span class="cake-flame"></span></span>
+            <span class="cake-digit">9<span class="cake-flame"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <script>
     (() => {
@@ -393,6 +658,8 @@
       const game = document.querySelector(".game");
       const fallLayer = document.getElementById("fall-layer");
       const photoScreen = document.getElementById("photo-screen");
+      const finalCollage = document.getElementById("final-collage");
+      const cakeScreen = document.getElementById("cake-screen");
       const photoStack = document.querySelector(".photo-stack");
       const photoCard = document.querySelector(".photo-card");
       const photoImage = photoCard.querySelector(".photo-image");
@@ -843,9 +1110,26 @@
       });
 
       photoFinish.addEventListener("click", () => {
-        if (currentPhoto !== photoFiles.length - 1) return;
+        if (currentPhoto !== photoFiles.length - 1 || photoFinish.disabled) return;
+        photoFinish.disabled = true;
         photoScreen.classList.remove("is-visible");
         photoScreen.setAttribute("aria-hidden", "true");
+        photoFiles.forEach((file) => {
+          const image = document.createElement("img");
+          image.className = "collage-photo";
+          image.src = file;
+          image.alt = "";
+          image.draggable = false;
+          finalCollage.appendChild(image);
+        });
+        finalCollage.classList.add("is-visible");
+        finalCollage.setAttribute("aria-hidden", "false");
+        window.setTimeout(() => {
+          finalCollage.classList.add("is-fading");
+          finalCollage.setAttribute("aria-hidden", "true");
+          cakeScreen.classList.add("is-visible");
+          cakeScreen.setAttribute("aria-hidden", "false");
+        }, 7000);
       });
 
       updateAimMarker();
