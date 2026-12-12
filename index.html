@@ -816,8 +816,11 @@
   </section>
   <section class="ending-celebration" id="ending-celebration" aria-hidden="true">
     <div class="ending-hearts"></div>
-    <p class="ending-message" role="status" aria-live="polite">Feliz cumpleaños Ojitos de cuy</p>
+    <p class="ending-message" role="status" aria-live="polite">Feliz cumpleaños.. Mis ojitos de cuy</p>
   </section>
+  <audio id="background-audio" preload="auto" loop aria-hidden="true">
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
 
   <script>
     (() => {
@@ -833,6 +836,7 @@
       const endingCelebration = document.getElementById("ending-celebration");
       const endingHearts = endingCelebration.querySelector(".ending-hearts");
       const birthdayAudio = cakeScreen.querySelector("audio");
+      const backgroundAudio = document.getElementById("background-audio");
       const photoStack = document.querySelector(".photo-stack");
       const photoCard = document.querySelector(".photo-card");
       const photoImage = photoCard.querySelector(".photo-image");
@@ -959,6 +963,23 @@
       let endingStarted = false;
 
       const maxAngle = 35 * Math.PI / 180;
+
+      function stopBackgroundMusic() {
+        backgroundAudio.pause();
+        backgroundAudio.currentTime = 0;
+        backgroundAudio.muted = false;
+      }
+
+      function prepareBackgroundMusic() {
+        backgroundAudio.currentTime = 0;
+        backgroundAudio.muted = true;
+        backgroundAudio.play().catch((error) => {
+          if (error.name === "AbortError") return;
+          console.error("No se pudo preparar musica.mp3.", error);
+        });
+      }
+
+      birthdayAudio.addEventListener("play", stopBackgroundMusic);
 
       function getBow() {
         return { x: width * 0.18, y: height * 0.52 };
@@ -1099,8 +1120,10 @@
         animationFrame = null;
         arrow = null;
         if (hit) {
+          backgroundAudio.muted = false;
           startCelebration();
         } else {
+          stopBackgroundMusic();
           draw();
         }
       }
@@ -1194,6 +1217,7 @@
 
       function shoot() {
         if (arrow || celebrating) return;
+        prepareBackgroundMusic();
         const bow = getBow();
         const shotAngle = angle;
         const origin = getArrowOrigin(bow, pullBack);
