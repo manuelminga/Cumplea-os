@@ -193,12 +193,107 @@
       transition: opacity .7s ease, visibility 0s;
     }
 
+    .final-collage {
+      position: fixed;
+      z-index: 7;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: clamp(2px, .45vw, 6px);
+      overflow: hidden;
+      background: #1b1420;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 4s ease, visibility 0s linear 4s;
+    }
+
+    .final-collage.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transition: none;
+    }
+
+    .final-collage.is-fading {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 4s ease, visibility 0s linear 4s;
+    }
+
+    .collage-photo {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      grid-column: span 1;
+      object-fit: cover;
+    }
+
+    .collage-photo:last-child { grid-column: span 2; }
+
     .photo-stack {
       position: relative;
       width: min(72vw, 460px);
       height: min(72vh, 600px);
       height: min(72dvh, 600px);
       perspective: 1200px;
+    }
+
+    .photo-hint {
+      position: absolute;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      top: 12px;
+      left: 50%;
+      width: max-content;
+      max-width: min(90vw, 440px);
+      margin: 0;
+      padding: 9px 18px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .22);
+      color: white;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, .7);
+      transform: translateX(-50%);
+      transition: opacity .3s ease, visibility .3s ease;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .arrow {
+      display: inline-block;
+      color: white;
+      font-size: 30px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 1;
+      text-shadow:
+        0 2px 2px rgba(0, 0, 0, .5),
+        0 4px 6px rgba(0, 0, 0, .4);
+    }
+
+    .photo-stack.is-hint-visible .arrow {
+      animation: slide-left 1.2s ease-in-out infinite;
+    }
+
+    .photo-stack.is-hint-visible .photo-hint {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @keyframes slide-left {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-7px); }
     }
 
     .photo-card {
@@ -346,11 +441,304 @@
     .photo-finish:hover { background: #a92f57; }
     .photo-finish:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
+    .cake-screen {
+      position: fixed;
+      z-index: 6;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(16px, 4vw, 40px);
+      background:
+        radial-gradient(circle at 50% 15%, rgba(255, 195, 220, .12), transparent 34%),
+        #1b1420;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .7s ease, visibility 0s linear .7s;
+    }
+
+    .cake-screen.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .7s ease, visibility 0s;
+    }
+
+    .cake-screen.is-fading-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 6s ease;
+    }
+
+    .cake-audio-option {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .5s ease, visibility 0s linear .5s;
+    }
+
+    .cake-screen.is-complete .cake-audio-option {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity .5s ease;
+    }
+
+    .cake-audio-panel {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      width: min(100%, 340px);
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-radius: 18px;
+      background: rgba(27, 20, 32, .9);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .4);
+      color: #fff3f6;
+      text-align: center;
+    }
+
+    .cake-audio-panel p {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-style: italic;
+    }
+
+    .cake-audio-panel audio { width: 100%; }
+
+    .ending-celebration {
+      position: fixed;
+      z-index: 9;
+      inset: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ending-celebration.is-visible { visibility: visible; }
+
+    .ending-heart {
+      position: absolute;
+      color: var(--heart-color);
+      font-size: var(--heart-size);
+      line-height: 1;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+      transform: translate(-50%, -50%) rotate(var(--heart-rotation));
+      will-change: left, top;
+    }
+
+    .ending-message {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 24px;
+      color: #fff3f6;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 6vw, 56px);
+      font-style: italic;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 4px 22px rgba(255, 128, 170, .6), 0 2px 8px rgba(0, 0, 0, .65);
+      opacity: 0;
+      transform: scale(.9);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .ending-celebration.is-message .ending-message {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cake-content {
+      width: min(92vw, 500px);
+      text-align: center;
+    }
+
+    .cake-title {
+      margin: 0 0 22px;
+      color: #fff0f5;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(17px, 3.5vw, 25px);
+      font-style: italic;
+      text-shadow: 0 3px 18px rgba(255, 128, 170, .3);
+    }
+
+    .cake-stage {
+      position: relative;
+      width: min(88vw, 460px);
+      height: min(72dvh, 480px);
+      min-height: 300px;
+      margin: 0 auto;
+    }
+
+    .cake-platter {
+      position: absolute;
+      bottom: 1%;
+      left: 50%;
+      width: 96%;
+      height: 8%;
+      border: 2px solid #f5cad8;
+      border-radius: 50%;
+      background: linear-gradient(#fff0f5, #b95b7a);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .35);
+      transform: translateX(-50%);
+    }
+
+    .cake-tier {
+      position: absolute;
+      left: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, .72);
+      border-radius: 16px 16px 12px 12px;
+      box-shadow: inset 0 -12px 20px rgba(94, 29, 59, .2), 0 8px 18px rgba(0, 0, 0, .24);
+      opacity: 0;
+      transform: translate(-50%, -110vh) rotate(8deg);
+      animation: cake-tier-fall 2s cubic-bezier(.22, .72, .36, 1.04) both;
+      animation-play-state: paused;
+    }
+
+    .cake-tier::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 18%;
+      border-radius: 0 0 50% 50%;
+      background: #fff0f4;
+      content: "";
+    }
+
+    .cake-tier::after {
+      position: absolute;
+      right: 14%;
+      bottom: 22%;
+      left: 14%;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, #fff1b8 0 8px, transparent 8px 18px);
+      content: "";
+    }
+
+    .cake-tier-one {
+      bottom: 7%;
+      width: 92%;
+      height: 22%;
+      background: linear-gradient(110deg, #d9577d, #f39ab0 48%, #c94770);
+      animation-delay: 0s;
+    }
+
+    .cake-tier-two {
+      bottom: 26%;
+      width: 78%;
+      height: 18%;
+      background: linear-gradient(110deg, #f6c1a8, #ffe1c1 48%, #e9a186);
+      animation-delay: 2s;
+    }
+
+    .cake-tier-three {
+      bottom: 42%;
+      width: 64%;
+      height: 16%;
+      background: linear-gradient(110deg, #b861a1, #e6a3d0 48%, #a34a87);
+      animation-delay: 4s;
+    }
+
+    .cake-tier-four {
+      bottom: 56%;
+      width: 50%;
+      height: 14%;
+      background: linear-gradient(110deg, #df7192, #ffc0cf 48%, #d8547b);
+      animation-delay: 6s;
+    }
+
+    @keyframes cake-tier-fall {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -110vh) rotate(8deg);
+      }
+      72% {
+        opacity: 1;
+        transform: translate(calc(-50% + 10px), 0) rotate(-3deg);
+      }
+      88% {
+        transform: translate(calc(-50% - 5px), -12px) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(0);
+      }
+    }
+
+    .cake-topper {
+      position: absolute;
+      z-index: 3;
+      bottom: 70%;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translate(-50%, -110vh) rotate(8deg);
+      animation: cake-tier-fall 2s cubic-bezier(.22, .72, .36, 1.04) 6s both;
+      animation-play-state: paused;
+    }
+
+    .cake-screen.is-visible .cake-tier,
+    .cake-screen.is-visible .cake-topper { animation-play-state: running; }
+
+    .cake-candles {
+      display: flex;
+      gap: clamp(8px, 3vw, 18px);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(68px, 14vw, 98px);
+      font-weight: 800;
+      line-height: .9;
+    }
+
+    .cake-digit {
+      position: relative;
+      color: transparent;
+      background: repeating-linear-gradient(135deg, #fff4bb 0 7px, #f3a5bd 7px 13px);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, .9);
+      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .32));
+    }
+
+    .cake-flame {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 50% 0;
+      background: radial-gradient(ellipse at 60% 65%, #fff4a8 0 18%, #ffb437 50%, #ff6545 100%);
+      transform: translateX(-50%) rotate(45deg);
+      transform-origin: center 85%;
+      animation: flame-flicker .22s ease-in-out infinite alternate;
+    }
+
+    @keyframes flame-flicker {
+      from { rotate: -5deg; scale: .94 1.04; }
+      to { rotate: 5deg; scale: 1.06 .96; }
+    }
+
     @media (max-width: 560px) {
       .aim-meter { right: 14px; bottom: 14px; width: 22px; height: 88px; }
       .photo-stack {
         width: min(78vw, 390px);
         height: min(68dvh, 520px);
+      }
+      .final-collage {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -359,6 +747,16 @@
       .game, .photo-screen, .photo-card, .photo-image, .photo-caption, .photo-finish {
         transition-duration: .01ms;
       }
+      .cake-screen, .cake-screen.is-fading-out { transition-duration: .01ms; }
+      .final-collage { transition-duration: .01ms; }
+      .ending-message { transition-duration: .01ms; }
+      .cake-tier, .cake-topper {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+      }
+      .cake-flame { animation: none; }
+      .arrow { animation: none !important; }
+      .final-collage.is-fading { transition-delay: 0s; }
     }
   </style>
 </head>
@@ -381,9 +779,48 @@
         <img class="photo-image" alt="" draggable="false">
         <span class="photo-caption"></span>
       </div>
+      <p class="photo-hint" role="status" aria-hidden="true">
+        <span class="arrow" aria-hidden="true">←</span>
+        Desliza
+      </p>
       <button class="photo-finish" type="button" aria-hidden="true" disabled>Finalizar</button>
     </div>
   </section>
+  <section class="final-collage" id="final-collage" aria-hidden="true"></section>
+  <section class="cake-screen" id="cake-screen" aria-hidden="true">
+    <div class="cake-content">
+      <div class="cake-stage" role="img" aria-label="Pastel de cumpleaños de cuatro pisos con velas en forma de 19">
+        <div class="cake-platter"></div>
+        <div class="cake-tier cake-tier-one"></div>
+        <div class="cake-tier cake-tier-two"></div>
+        <div class="cake-tier cake-tier-three"></div>
+        <div class="cake-tier cake-tier-four"></div>
+        <div class="cake-topper" aria-hidden="true">
+          <h1 class="cake-title">¡Feliz cumpleaños!</h1>
+          <div class="cake-candles">
+            <span class="cake-digit">1<span class="cake-flame"></span></span>
+            <span class="cake-digit">9<span class="cake-flame"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cake-audio-option" aria-hidden="true">
+      <div class="cake-audio-panel">
+        <p>Haz me click.... lo grabe el miercoles</p>
+        <audio controls preload="none" aria-label="Reproducir yo.mp3">
+          <source src="yo.mp3" type="audio/mpeg">
+          Tu navegador no puede reproducir este audio.
+        </audio>
+      </div>
+    </div>
+  </section>
+  <section class="ending-celebration" id="ending-celebration" aria-hidden="true">
+    <div class="ending-hearts"></div>
+    <p class="ending-message" role="status" aria-live="polite">Feliz cumpleaños.. Mis ojitos de cuy</p>
+  </section>
+  <audio id="background-audio" preload="auto" loop aria-hidden="true">
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
 
   <script>
     (() => {
@@ -393,10 +830,18 @@
       const game = document.querySelector(".game");
       const fallLayer = document.getElementById("fall-layer");
       const photoScreen = document.getElementById("photo-screen");
+      const finalCollage = document.getElementById("final-collage");
+      const cakeScreen = document.getElementById("cake-screen");
+      const cakeTopper = document.querySelector(".cake-topper");
+      const endingCelebration = document.getElementById("ending-celebration");
+      const endingHearts = endingCelebration.querySelector(".ending-hearts");
+      const birthdayAudio = cakeScreen.querySelector("audio");
+      const backgroundAudio = document.getElementById("background-audio");
       const photoStack = document.querySelector(".photo-stack");
       const photoCard = document.querySelector(".photo-card");
       const photoImage = photoCard.querySelector(".photo-image");
       const photoCaption = photoCard.querySelector(".photo-caption");
+      const photoHint = photoStack.querySelector(".photo-hint");
       const photoFinish = document.querySelector(".photo-finish");
       const photoFiles = [
         "uno.jpeg",
@@ -424,6 +869,80 @@
         "En este día especial quiero recordarte lo importante que eres para mí y lo agradecido que estoy por tenerte en mi vida.",
         "De mi parte, un feliz cumpleaños señorita, recuerde que tiene alguien que la quiere demasiado."
       ];
+      cakeTopper.addEventListener("animationend", (event) => {
+        if (event.animationName !== "cake-tier-fall") return;
+        cakeScreen.classList.add("is-complete");
+        cakeScreen.querySelector(".cake-audio-option").setAttribute("aria-hidden", "false");
+      }, { once: true });
+
+      birthdayAudio.addEventListener("ended", () => {
+        if (endingStarted) return;
+        endingStarted = true;
+        endingCelebration.classList.add("is-visible");
+        endingCelebration.setAttribute("aria-hidden", "false");
+
+        const colors = ["#ff668c", "#ff9fb5", "#f6c1a8", "#fff0a8", "#d98bd1", "#ffffff"];
+        const hearts = [];
+        const heartCount = 42;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let heartsAreVisible = true;
+        for (let index = 0; index < heartCount; index += 1) {
+          const element = document.createElement("span");
+          const size = 22 + Math.random() * 48;
+          const direction = Math.random() * Math.PI * 2;
+          const speed = 80 + Math.random() * 180;
+          const heart = {
+            element,
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size,
+            velocityX: Math.cos(direction) * speed,
+            velocityY: Math.sin(direction) * speed
+          };
+
+          element.className = "ending-heart";
+          element.textContent = "♥";
+          element.style.left = `${heart.x}px`;
+          element.style.top = `${heart.y}px`;
+          element.style.setProperty("--heart-size", `${size}px`);
+          element.style.setProperty("--heart-color", colors[index % colors.length]);
+          element.style.setProperty("--heart-rotation", `${(Math.random() - .5) * 55}deg`);
+          endingHearts.appendChild(element);
+          hearts.push(heart);
+        }
+
+        let previousTime = null;
+        const animateHearts = (timestamp) => {
+          if (reduceMotion || !heartsAreVisible) return;
+          const delta = Math.min((timestamp - (previousTime ?? timestamp)) / 1000, .05);
+          previousTime = timestamp;
+
+          hearts.forEach((heart) => {
+            heart.x += heart.velocityX * delta;
+            heart.y += heart.velocityY * delta;
+            if (heart.x < 0 || heart.x > width) {
+              heart.velocityX *= -1;
+              heart.x = Math.max(0, Math.min(width, heart.x));
+            }
+            if (heart.y < 0 || heart.y > height) {
+              heart.velocityY *= -1;
+              heart.y = Math.max(0, Math.min(height, heart.y));
+            }
+            heart.element.style.left = `${heart.x}px`;
+            heart.element.style.top = `${heart.y}px`;
+          });
+          requestAnimationFrame(animateHearts);
+        };
+        requestAnimationFrame(animateHearts);
+
+        window.setTimeout(() => {
+          heartsAreVisible = false;
+          endingHearts.replaceChildren();
+          endingCelebration.classList.add("is-message");
+          cakeScreen.classList.add("is-fading-out");
+          cakeScreen.setAttribute("aria-hidden", "true");
+        }, 7000);
+      });
 
       let width = 0;
       let height = 0;
@@ -440,8 +959,27 @@
       let currentPhoto = -1;
       let photoPointerStart = null;
       let photoTransitioning = false;
+      let photoHintTimer = null;
+      let endingStarted = false;
 
       const maxAngle = 35 * Math.PI / 180;
+
+      function stopBackgroundMusic() {
+        backgroundAudio.pause();
+        backgroundAudio.currentTime = 0;
+        backgroundAudio.muted = false;
+      }
+
+      function prepareBackgroundMusic() {
+        backgroundAudio.currentTime = 0;
+        backgroundAudio.muted = true;
+        backgroundAudio.play().catch((error) => {
+          if (error.name === "AbortError") return;
+          console.error("No se pudo preparar musica.mp3.", error);
+        });
+      }
+
+      birthdayAudio.addEventListener("play", stopBackgroundMusic);
 
       function getBow() {
         return { x: width * 0.18, y: height * 0.52 };
@@ -567,13 +1105,25 @@
         }
       }
 
+      function showPhotoHint() {
+        window.clearTimeout(photoHintTimer);
+        photoStack.classList.add("is-hint-visible");
+        photoHint.setAttribute("aria-hidden", "false");
+        photoHintTimer = window.setTimeout(() => {
+          photoStack.classList.remove("is-hint-visible");
+          photoHint.setAttribute("aria-hidden", "true");
+        }, 4000);
+      }
+
       function finishShot(hit) {
         cancelAnimationFrame(animationFrame);
         animationFrame = null;
         arrow = null;
         if (hit) {
+          backgroundAudio.muted = false;
           startCelebration();
         } else {
+          stopBackgroundMusic();
           draw();
         }
       }
@@ -596,6 +1146,7 @@
           game.classList.add("is-hidden");
           photoScreen.classList.add("is-visible");
           photoScreen.setAttribute("aria-hidden", "false");
+          showPhotoHint();
         }
 
         celebrationHeart.className = "celebration-heart";
@@ -666,6 +1217,7 @@
 
       function shoot() {
         if (arrow || celebrating) return;
+        prepareBackgroundMusic();
         const bow = getBow();
         const shotAngle = angle;
         const origin = getArrowOrigin(bow, pullBack);
@@ -745,15 +1297,21 @@
       window.addEventListener("resize", resize);
       function showPhoto(index) {
         currentPhoto = (index + photoFiles.length) % photoFiles.length;
+        window.clearTimeout(photoHintTimer);
+        photoStack.classList.remove("is-hint-visible");
+        photoHint.setAttribute("aria-hidden", "true");
         const photoNumber = currentPhoto + 1;
         photoImage.src = photoFiles[currentPhoto];
         photoImage.alt = `Foto ${photoNumber} de ${photoFiles.length}`;
         photoCaption.textContent = photoPhrases[currentPhoto];
         photoCard.classList.remove("is-intro");
         photoCard.classList.add("has-photo");
+        const swipeInstructions = currentPhoto === 0
+          ? "Desliza a la izquierda para avanzar"
+          : "Desliza a la izquierda para avanzar o a la derecha para regresar";
         photoCard.setAttribute(
           "aria-label",
-          `Foto ${photoNumber} de ${photoFiles.length}. Desliza a izquierda o derecha para cambiar`
+          `Foto ${photoNumber} de ${photoFiles.length}. ${swipeInstructions}`
         );
         const isFinalPhoto = currentPhoto === photoFiles.length - 1;
         photoStack.classList.toggle("is-final", isFinalPhoto);
@@ -793,6 +1351,7 @@
           animateToPhoto(0, deltaX < 0 ? -1 : 1);
           return;
         }
+        if (currentPhoto === 0 && deltaX > 0) return;
         const direction = deltaX < 0 ? 1 : -1;
         animateToPhoto(currentPhoto + direction, deltaX < 0 ? -1 : 1);
       }
@@ -843,9 +1402,26 @@
       });
 
       photoFinish.addEventListener("click", () => {
-        if (currentPhoto !== photoFiles.length - 1) return;
+        if (currentPhoto !== photoFiles.length - 1 || photoFinish.disabled) return;
+        photoFinish.disabled = true;
         photoScreen.classList.remove("is-visible");
         photoScreen.setAttribute("aria-hidden", "true");
+        photoFiles.forEach((file) => {
+          const image = document.createElement("img");
+          image.className = "collage-photo";
+          image.src = file;
+          image.alt = "";
+          image.draggable = false;
+          finalCollage.appendChild(image);
+        });
+        finalCollage.classList.add("is-visible");
+        finalCollage.setAttribute("aria-hidden", "false");
+        window.setTimeout(() => {
+          finalCollage.classList.add("is-fading");
+          finalCollage.setAttribute("aria-hidden", "true");
+          cakeScreen.classList.add("is-visible");
+          cakeScreen.setAttribute("aria-hidden", "false");
+        }, 7000);
       });
 
       updateAimMarker();
