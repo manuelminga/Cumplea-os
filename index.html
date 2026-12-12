@@ -407,6 +407,100 @@
       transition: opacity .7s ease, visibility 0s;
     }
 
+    .cake-screen.is-fading-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 6s ease;
+    }
+
+    .cake-audio-option {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .5s ease, visibility 0s linear .5s;
+    }
+
+    .cake-screen.is-complete .cake-audio-option {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity .5s ease;
+    }
+
+    .cake-audio-panel {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      width: min(100%, 340px);
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-radius: 18px;
+      background: rgba(27, 20, 32, .9);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .4);
+      color: #fff3f6;
+      text-align: center;
+    }
+
+    .cake-audio-panel p {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-style: italic;
+    }
+
+    .cake-audio-panel audio { width: 100%; }
+
+    .ending-celebration {
+      position: fixed;
+      z-index: 9;
+      inset: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ending-celebration.is-visible { visibility: visible; }
+
+    .ending-heart {
+      position: absolute;
+      color: var(--heart-color);
+      font-size: var(--heart-size);
+      line-height: 1;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+      transform: translate(-50%, -50%) rotate(var(--heart-rotation));
+      will-change: left, top;
+    }
+
+    .ending-message {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 24px;
+      color: #fff3f6;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 6vw, 56px);
+      font-style: italic;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 4px 22px rgba(255, 128, 170, .6), 0 2px 8px rgba(0, 0, 0, .65);
+      opacity: 0;
+      transform: scale(.9);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .ending-celebration.is-message .ending-message {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     .cake-content {
       width: min(92vw, 500px);
       text-align: center;
@@ -597,8 +691,9 @@
       .game, .photo-screen, .photo-card, .photo-image, .photo-caption, .photo-finish {
         transition-duration: .01ms;
       }
-      .cake-screen { transition-duration: .01ms; }
+      .cake-screen, .cake-screen.is-fading-out { transition-duration: .01ms; }
       .final-collage { transition-duration: .01ms; }
+      .ending-message { transition-duration: .01ms; }
       .cake-tier, .cake-topper {
         animation-duration: .01ms !important;
         animation-delay: 0ms !important;
@@ -648,6 +743,19 @@
         </div>
       </div>
     </div>
+    <div class="cake-audio-option" aria-hidden="true">
+      <div class="cake-audio-panel">
+        <p>Haz me click.... lo grabe el miercoles</p>
+        <audio controls preload="none" aria-label="Reproducir yo.mp3">
+          <source src="yo.mp3" type="audio/mpeg">
+          Tu navegador no puede reproducir este audio.
+        </audio>
+      </div>
+    </div>
+  </section>
+  <section class="ending-celebration" id="ending-celebration" aria-hidden="true">
+    <div class="ending-hearts"></div>
+    <p class="ending-message" role="status" aria-live="polite">Feliz cumpleaños Ojitos de cuy</p>
   </section>
 
   <script>
@@ -660,6 +768,10 @@
       const photoScreen = document.getElementById("photo-screen");
       const finalCollage = document.getElementById("final-collage");
       const cakeScreen = document.getElementById("cake-screen");
+      const cakeTopper = document.querySelector(".cake-topper");
+      const endingCelebration = document.getElementById("ending-celebration");
+      const endingHearts = endingCelebration.querySelector(".ending-hearts");
+      const birthdayAudio = cakeScreen.querySelector("audio");
       const photoStack = document.querySelector(".photo-stack");
       const photoCard = document.querySelector(".photo-card");
       const photoImage = photoCard.querySelector(".photo-image");
@@ -691,6 +803,80 @@
         "En este día especial quiero recordarte lo importante que eres para mí y lo agradecido que estoy por tenerte en mi vida.",
         "De mi parte, un feliz cumpleaños señorita, recuerde que tiene alguien que la quiere demasiado."
       ];
+      cakeTopper.addEventListener("animationend", (event) => {
+        if (event.animationName !== "cake-tier-fall") return;
+        cakeScreen.classList.add("is-complete");
+        cakeScreen.querySelector(".cake-audio-option").setAttribute("aria-hidden", "false");
+      }, { once: true });
+
+      birthdayAudio.addEventListener("ended", () => {
+        if (endingStarted) return;
+        endingStarted = true;
+        endingCelebration.classList.add("is-visible");
+        endingCelebration.setAttribute("aria-hidden", "false");
+
+        const colors = ["#ff668c", "#ff9fb5", "#f6c1a8", "#fff0a8", "#d98bd1", "#ffffff"];
+        const hearts = [];
+        const heartCount = 42;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let heartsAreVisible = true;
+        for (let index = 0; index < heartCount; index += 1) {
+          const element = document.createElement("span");
+          const size = 22 + Math.random() * 48;
+          const direction = Math.random() * Math.PI * 2;
+          const speed = 80 + Math.random() * 180;
+          const heart = {
+            element,
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size,
+            velocityX: Math.cos(direction) * speed,
+            velocityY: Math.sin(direction) * speed
+          };
+
+          element.className = "ending-heart";
+          element.textContent = "♥";
+          element.style.left = `${heart.x}px`;
+          element.style.top = `${heart.y}px`;
+          element.style.setProperty("--heart-size", `${size}px`);
+          element.style.setProperty("--heart-color", colors[index % colors.length]);
+          element.style.setProperty("--heart-rotation", `${(Math.random() - .5) * 55}deg`);
+          endingHearts.appendChild(element);
+          hearts.push(heart);
+        }
+
+        let previousTime = null;
+        const animateHearts = (timestamp) => {
+          if (reduceMotion || !heartsAreVisible) return;
+          const delta = Math.min((timestamp - (previousTime ?? timestamp)) / 1000, .05);
+          previousTime = timestamp;
+
+          hearts.forEach((heart) => {
+            heart.x += heart.velocityX * delta;
+            heart.y += heart.velocityY * delta;
+            if (heart.x < 0 || heart.x > width) {
+              heart.velocityX *= -1;
+              heart.x = Math.max(0, Math.min(width, heart.x));
+            }
+            if (heart.y < 0 || heart.y > height) {
+              heart.velocityY *= -1;
+              heart.y = Math.max(0, Math.min(height, heart.y));
+            }
+            heart.element.style.left = `${heart.x}px`;
+            heart.element.style.top = `${heart.y}px`;
+          });
+          requestAnimationFrame(animateHearts);
+        };
+        requestAnimationFrame(animateHearts);
+
+        window.setTimeout(() => {
+          heartsAreVisible = false;
+          endingHearts.replaceChildren();
+          endingCelebration.classList.add("is-message");
+          cakeScreen.classList.add("is-fading-out");
+          cakeScreen.setAttribute("aria-hidden", "true");
+        }, 7000);
+      });
 
       let width = 0;
       let height = 0;
@@ -707,6 +893,7 @@
       let currentPhoto = -1;
       let photoPointerStart = null;
       let photoTransitioning = false;
+      let endingStarted = false;
 
       const maxAngle = 35 * Math.PI / 180;
 
