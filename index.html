@@ -240,6 +240,62 @@
       perspective: 1200px;
     }
 
+    .photo-hint {
+      position: absolute;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      top: 12px;
+      left: 50%;
+      width: max-content;
+      max-width: min(90vw, 440px);
+      margin: 0;
+      padding: 9px 18px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .22);
+      color: white;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, .7);
+      transform: translateX(-50%);
+      transition: opacity .3s ease, visibility .3s ease;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .arrow {
+      display: inline-block;
+      color: white;
+      font-size: 30px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 1;
+      text-shadow:
+        0 2px 2px rgba(0, 0, 0, .5),
+        0 4px 6px rgba(0, 0, 0, .4);
+    }
+
+    .photo-stack.is-hint-visible .arrow {
+      animation: slide-left 1.2s ease-in-out infinite;
+    }
+
+    .photo-stack.is-hint-visible .photo-hint {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @keyframes slide-left {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-7px); }
+    }
+
     .photo-card {
       position: absolute;
       inset: 0;
@@ -699,6 +755,7 @@
         animation-delay: 0ms !important;
       }
       .cake-flame { animation: none; }
+      .arrow { animation: none !important; }
       .final-collage.is-fading { transition-delay: 0s; }
     }
   </style>
@@ -722,6 +779,10 @@
         <img class="photo-image" alt="" draggable="false">
         <span class="photo-caption"></span>
       </div>
+      <p class="photo-hint" role="status" aria-hidden="true">
+        <span class="arrow" aria-hidden="true">←</span>
+        Desliza
+      </p>
       <button class="photo-finish" type="button" aria-hidden="true" disabled>Finalizar</button>
     </div>
   </section>
@@ -776,6 +837,7 @@
       const photoCard = document.querySelector(".photo-card");
       const photoImage = photoCard.querySelector(".photo-image");
       const photoCaption = photoCard.querySelector(".photo-caption");
+      const photoHint = photoStack.querySelector(".photo-hint");
       const photoFinish = document.querySelector(".photo-finish");
       const photoFiles = [
         "uno.jpeg",
@@ -893,6 +955,7 @@
       let currentPhoto = -1;
       let photoPointerStart = null;
       let photoTransitioning = false;
+      let photoHintTimer = null;
       let endingStarted = false;
 
       const maxAngle = 35 * Math.PI / 180;
@@ -1021,6 +1084,16 @@
         }
       }
 
+      function showPhotoHint() {
+        window.clearTimeout(photoHintTimer);
+        photoStack.classList.add("is-hint-visible");
+        photoHint.setAttribute("aria-hidden", "false");
+        photoHintTimer = window.setTimeout(() => {
+          photoStack.classList.remove("is-hint-visible");
+          photoHint.setAttribute("aria-hidden", "true");
+        }, 4000);
+      }
+
       function finishShot(hit) {
         cancelAnimationFrame(animationFrame);
         animationFrame = null;
@@ -1050,6 +1123,7 @@
           game.classList.add("is-hidden");
           photoScreen.classList.add("is-visible");
           photoScreen.setAttribute("aria-hidden", "false");
+          showPhotoHint();
         }
 
         celebrationHeart.className = "celebration-heart";
@@ -1199,15 +1273,21 @@
       window.addEventListener("resize", resize);
       function showPhoto(index) {
         currentPhoto = (index + photoFiles.length) % photoFiles.length;
+        window.clearTimeout(photoHintTimer);
+        photoStack.classList.remove("is-hint-visible");
+        photoHint.setAttribute("aria-hidden", "true");
         const photoNumber = currentPhoto + 1;
         photoImage.src = photoFiles[currentPhoto];
         photoImage.alt = `Foto ${photoNumber} de ${photoFiles.length}`;
         photoCaption.textContent = photoPhrases[currentPhoto];
         photoCard.classList.remove("is-intro");
         photoCard.classList.add("has-photo");
+        const swipeInstructions = currentPhoto === 0
+          ? "Desliza a la izquierda para avanzar"
+          : "Desliza a la izquierda para avanzar o a la derecha para regresar";
         photoCard.setAttribute(
           "aria-label",
-          `Foto ${photoNumber} de ${photoFiles.length}. Desliza a izquierda o derecha para cambiar`
+          `Foto ${photoNumber} de ${photoFiles.length}. ${swipeInstructions}`
         );
         const isFinalPhoto = currentPhoto === photoFiles.length - 1;
         photoStack.classList.toggle("is-final", isFinalPhoto);
@@ -1247,6 +1327,7 @@
           animateToPhoto(0, deltaX < 0 ? -1 : 1);
           return;
         }
+        if (currentPhoto === 0 && deltaX > 0) return;
         const direction = deltaX < 0 ? 1 : -1;
         animateToPhoto(currentPhoto + direction, deltaX < 0 ? -1 : 1);
       }
